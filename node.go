@@ -11,6 +11,10 @@ func newNode(l, r *Node, key Key) *Node {
 	return &Node{left: l, right: r, key: key}
 }
 
+func (n *Node) Key() Key {
+	return n.key
+}
+
 func (n *Node) setParent(p *Node) {
 	if n != nil {
 		n.parent = p
