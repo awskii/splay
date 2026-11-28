@@ -99,6 +99,37 @@ func TestRemove(t *testing.T) {
 	}
 }
 
+func TestRemoveMissingKey(t *testing.T) {
+	t.Parallel()
+
+	T := NewTree(10)
+	T.Insert(20)
+	T.Insert(30)
+
+	if el := T.Remove(25); el != nil {
+		t.Fatalf("Remove of a missing key returned node %d", el.key)
+	}
+
+	for _, k := range []Key{10, 20, 30} {
+		if n := T.Search(k); n == nil || n.key != k {
+			t.Fatalf("Key %d is gone after Remove of a missing key", k)
+		}
+	}
+}
+
+func TestRemoveFromEmptyTree(t *testing.T) {
+	t.Parallel()
+
+	T := NewTree(1)
+	if el := T.Remove(1); el == nil || el.key != 1 {
+		t.Fatal("Remove of the only key did not return it")
+	}
+
+	if el := T.Remove(1); el != nil {
+		t.Fatalf("Remove from an empty tree returned node %d", el.key)
+	}
+}
+
 func TestSplit(t *testing.T) {
 	t.Parallel()
 
