@@ -281,3 +281,32 @@ func TestSplitMissingKey(t *testing.T) {
 		}
 	}
 }
+
+func TestSplitEmptiesTree(t *testing.T) {
+	t.Parallel()
+
+	for _, at := range []Key{20, 25} {
+		T := NewTree(10)
+		T.Insert(20)
+		T.Insert(30)
+
+		L, R := T.Split(at)
+		if n := T.Search(10); n != nil {
+			t.Fatalf("Split(%d): the tree still reaches key %d", at, n.key)
+		}
+		var count func(n *Node) int
+		count = func(n *Node) int {
+			if n == nil {
+				return 0
+			}
+			return 1 + count(n.left) + count(n.right)
+		}
+		want := 3
+		if at == 20 {
+			want = 2
+		}
+		if got := count(L) + count(R); got != want {
+			t.Fatalf("Split(%d): halves hold %d keys, want %d", at, got, want)
+		}
+	}
+}

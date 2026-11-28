@@ -43,6 +43,7 @@ func (t *Tree) Split(key Key) (*Node, *Node) {
 		L, R *Node
 		root = t.root.find(key)
 	)
+	t.root = nil
 
 	if root.key == key {
 		root.left.setParent(nil)
