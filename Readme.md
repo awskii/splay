@@ -31,7 +31,7 @@ t.Remove(20) // the removed node
 
 ```
 $ go test -race -cover
-ok  	github.com/awskii/splay	coverage: 97.9% of statements
+ok  	github.com/awskii/splay	coverage: 100.0% of statements
 ```
 
 ## Benchmarks
