@@ -19,13 +19,15 @@ t.Insert(20)
 t.Insert(30)
 
 n := t.Search(25)
-found := n.Key() == 25 // false: Search returns the nearest node it splayed
+found := n != nil && n.Key() == 25 // false: n is the last node on the search path
 
 t.Remove(25) // nil: the key is not in the tree, nothing is removed
 t.Remove(20) // the removed node
 ```
 
-`Key` is `int64`. `Search` returns the last node on the search path, which is the key itself when it is present. Compare `Key()` to tell a hit from a miss. `Split` and `Merge` are exported for range operations.
+`Key` is `int64`. `Search` returns the last node on the search path, which is the key itself when it is present, and nil on an empty tree. Compare `Key()` to tell a hit from a miss.
+
+`Split(key)` takes the tree apart: it returns the subtrees below and above `key`, drops the node that holds `key`, and leaves the tree empty. `Merge(L, R)` joins two subtrees when every key in `L` is below every key in `R`; wrap the result with `NewTreeFromNode`.
 
 ## Tests
 
@@ -36,7 +38,7 @@ ok  	github.com/awskii/splay	coverage: 100.0% of statements
 
 ## Benchmarks
 
-Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark uses its own tree of up to 2^20 keys.
+Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own tree of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
