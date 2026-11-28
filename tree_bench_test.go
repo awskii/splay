@@ -2,48 +2,65 @@ package splay
 
 import (
 	"math/rand"
-	"runtime/debug"
 	"testing"
-	"time"
 )
 
-var T = NewTree(1)
-var vals []Key
+const benchSize = 1 << 20
 
-func init() {
-	debug.SetGCPercent(-1)
-
-	itemsCount := 5000000
-	vals = make([]Key, itemsCount)
-	r := rand.New(rand.NewSource(time.Now().UnixNano()))
-	for i := 0; i < itemsCount; i++ {
-		vals[i] = Key(r.Int63n(int64(itemsCount)))
+func randomKeys() []Key {
+	r := rand.New(rand.NewSource(1))
+	keys := make([]Key, benchSize)
+	for i := range keys {
+		keys[i] = Key(r.Int63())
 	}
+	return keys
+}
+
+func sequentialKeys() []Key {
+	keys := make([]Key, benchSize)
+	for i := range keys {
+		keys[i] = Key(i)
+	}
+	return keys
+}
+
+func treeOf(keys []Key) *Tree {
+	t := NewTree(keys[0])
+	for _, k := range keys[1:] {
+		t.Insert(k)
+	}
+	return t
 }
 
 func BenchmarkInsertIdle(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		T.Insert(Key(i))
+	t := NewTree(0)
+	for i := 0; b.Loop(); i++ {
+		t.Insert(Key(i))
 	}
 }
 
 func BenchmarkSearchIdle(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		T.Search(Key(i))
+	t := treeOf(sequentialKeys())
+	for i := 0; b.Loop(); i++ {
+		t.Search(Key(i % benchSize))
 	}
 }
 
 func BenchmarkInsertRandom(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		T.Insert(vals[i])
+	keys := randomKeys()
+	t := NewTree(keys[0])
+	for i := 0; b.Loop(); i++ {
+		t.Insert(keys[i%benchSize])
 	}
 }
 
 func BenchmarkSearchRandom(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		e := T.Search(vals[i])
-		if e.key != vals[i] {
-			b.Fatalf("Wrong elemnt got: %d want: %d", e.key, vals[i])
+	keys := randomKeys()
+	t := treeOf(keys)
+	for i := 0; b.Loop(); i++ {
+		k := keys[i%benchSize]
+		if e := t.Search(k); e.key != k {
+			b.Fatalf("Wrong element got: %d want: %d", e.key, k)
 		}
 	}
 }
