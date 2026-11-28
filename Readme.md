@@ -36,14 +36,14 @@ ok  	github.com/awskii/splay	coverage: 97.9% of statements
 
 ## Benchmarks
 
-Apple M5 Max, Go 1.26.8, `go test -bench . -benchmem -count 3`, median of 3. Each search benchmark runs on its own tree of 2^20 keys.
+Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark uses its own tree of up to 2^20 keys.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| InsertIdle (sequential keys) | 39.7 ns | 32 | 1 |
-| SearchIdle (sequential keys) | 36.1 ns | 0 | 0 |
-| InsertRandom | 1250 ns | 32 | 1 |
-| SearchRandom | 1038 ns | 0 | 0 |
+| InsertIdle (sequential keys) | 20.8 ns | 32 | 1 |
+| SearchIdle (sequential keys) | 20.3 ns | 0 | 0 |
+| InsertRandom | 460.0 ns | 32 | 1 |
+| SearchRandom | 424.8 ns | 0 | 0 |
 
 ## Licence
 
