@@ -35,7 +35,12 @@ func treeOf(keys []Key) *Tree {
 func BenchmarkInsertIdle(b *testing.B) {
 	t := NewTree(0)
 	for i := 0; b.Loop(); i++ {
-		t.Insert(Key(i))
+		if i%benchSize == 0 {
+			b.StopTimer()
+			t = NewTree(0)
+			b.StartTimer()
+		}
+		t.Insert(Key(i % benchSize))
 	}
 }
 
@@ -50,6 +55,11 @@ func BenchmarkInsertRandom(b *testing.B) {
 	keys := randomKeys()
 	t := NewTree(keys[0])
 	for i := 0; b.Loop(); i++ {
+		if i%benchSize == 0 {
+			b.StopTimer()
+			t = NewTree(keys[0])
+			b.StartTimer()
+		}
 		t.Insert(keys[i%benchSize])
 	}
 }
