@@ -102,9 +102,7 @@ func TestRemove(t *testing.T) {
 func TestRemoveMissingKey(t *testing.T) {
 	t.Parallel()
 
-	T := NewTree(10)
-	T.Insert(20)
-	T.Insert(30)
+	T := treeOf([]Key{10, 20, 30})
 
 	if el := T.Remove(25); el != nil {
 		t.Fatalf("Remove of a missing key returned node %d", el.key)
@@ -207,10 +205,7 @@ func TestInsertKeepsOrder(t *testing.T) {
 	t.Parallel()
 
 	keys := []Key{50, 20, 80, 10, 30, 70, 90, 25, 35, 60, 75, 85, 95, 5, 15}
-	T := NewTree(keys[0])
-	for _, k := range keys[1:] {
-		T.Insert(k)
-	}
+	T := treeOf(keys)
 	var walk func(n *Node, lo, hi Key) int
 	walk = func(n *Node, lo, hi Key) int {
 		if n == nil {
@@ -237,35 +232,17 @@ func TestInsertKeepsOrder(t *testing.T) {
 func TestSplitMissingKey(t *testing.T) {
 	t.Parallel()
 
-	collect := func(n *Node) []Key {
-		var keys []Key
-		var walk func(n *Node)
-		walk = func(n *Node) {
-			if n == nil {
-				return
-			}
-			walk(n.left)
-			keys = append(keys, n.key)
-			walk(n.right)
-		}
-		walk(n)
-		return keys
-	}
-
 	for _, tc := range []struct {
 		splitAt, lastInsert Key
 	}{{25, 30}, {25, 20}, {5, 30}, {35, 10}} {
-		T := NewTree(10)
-		for _, k := range []Key{20, 30} {
-			T.Insert(k)
-		}
+		T := treeOf([]Key{10, 20, 30})
 		T.Search(tc.lastInsert)
 
 		L, R := T.Split(tc.splitAt)
 		if L != nil && L.parent != nil || R != nil && R.parent != nil {
 			t.Fatalf("Split(%d): subtree roots keep a parent", tc.splitAt)
 		}
-		left, right := collect(L), collect(R)
+		left, right := inorder(L), inorder(R)
 		for _, k := range left {
 			if k >= tc.splitAt {
 				t.Fatalf("Split(%d): key %d is in the left subtree", tc.splitAt, k)
@@ -286,27 +263,25 @@ func TestSplitEmptiesTree(t *testing.T) {
 	t.Parallel()
 
 	for _, at := range []Key{20, 25} {
-		T := NewTree(10)
-		T.Insert(20)
-		T.Insert(30)
+		T := treeOf([]Key{10, 20, 30})
 
 		L, R := T.Split(at)
 		if n := T.Search(10); n != nil {
 			t.Fatalf("Split(%d): the tree still reaches key %d", at, n.key)
 		}
-		var count func(n *Node) int
-		count = func(n *Node) int {
-			if n == nil {
-				return 0
-			}
-			return 1 + count(n.left) + count(n.right)
-		}
 		want := 3
 		if at == 20 {
 			want = 2
 		}
-		if got := count(L) + count(R); got != want {
+		if got := len(inorder(L)) + len(inorder(R)); got != want {
 			t.Fatalf("Split(%d): halves hold %d keys, want %d", at, got, want)
 		}
 	}
+}
+
+func inorder(n *Node) []Key {
+	if n == nil {
+		return nil
+	}
+	return append(append(inorder(n.left), n.key), inorder(n.right)...)
 }

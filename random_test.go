@@ -1,7 +1,9 @@
 package splay
 
 import (
+	"maps"
 	"math/rand"
+	"slices"
 	"testing"
 )
 
@@ -13,25 +15,8 @@ func TestRandomOps(t *testing.T) {
 	set := map[Key]bool{0: true}
 
 	check := func(op int) {
-		var count int
-		var walk func(n *Node, lo, hi Key)
-		walk = func(n *Node, lo, hi Key) {
-			if n == nil {
-				return
-			}
-			if n.key <= lo || n.key >= hi {
-				t.Fatalf("op %d: key %d breaks BST order in (%d, %d)", op, n.key, lo, hi)
-			}
-			if !set[n.key] {
-				t.Fatalf("op %d: key %d is in the tree but was removed", op, n.key)
-			}
-			count++
-			walk(n.left, lo, n.key)
-			walk(n.right, n.key, hi)
-		}
-		walk(T.root, -1<<62, 1<<62)
-		if count != len(set) {
-			t.Fatalf("op %d: tree holds %d keys, want %d", op, count, len(set))
+		if got, want := inorder(T.root), slices.Sorted(maps.Keys(set)); !slices.Equal(got, want) {
+			t.Fatalf("op %d: tree holds %v, want %v", op, got, want)
 		}
 	}
 
