@@ -19,9 +19,6 @@ func TestNewTree(t *testing.T) {
 		t.Fatal("L or R of root is not nil")
 	}
 
-	if T.root.parent != nil {
-		t.Fatal("Root's parent is not nil")
-	}
 }
 
 func TestInsert(t *testing.T) {
@@ -201,6 +198,24 @@ func TestMerge(t *testing.T) {
 	}
 }
 
+func TestInsertPresentKey(t *testing.T) {
+	T := NewTree(10)
+	T.Insert(20)
+	n := T.Insert(30)
+
+	if again := T.Insert(30); again != n {
+		t.Fatal("Insert of a present key returned a different node")
+	}
+	if allocs := testing.AllocsPerRun(100, func() { T.Insert(20) }); allocs != 0 {
+		t.Fatalf("Insert of a present key allocated %.0f times", allocs)
+	}
+	for _, k := range []Key{10, 20, 30} {
+		if T.Search(k).key != k {
+			t.Fatalf("Key %d is missing", k)
+		}
+	}
+}
+
 func TestInsertKeepsOrder(t *testing.T) {
 	t.Parallel()
 
@@ -214,15 +229,7 @@ func TestInsertKeepsOrder(t *testing.T) {
 		if n.key <= lo || n.key >= hi {
 			t.Fatalf("Key %d breaks BST order in (%d, %d)", n.key, lo, hi)
 		}
-		for _, c := range []*Node{n.left, n.right} {
-			if c != nil && c.parent != n {
-				t.Fatalf("Child %d of %d has a wrong parent", c.key, n.key)
-			}
-		}
 		return 1 + walk(n.left, lo, n.key) + walk(n.right, n.key, hi)
-	}
-	if T.root.parent != nil {
-		t.Fatal("Root has a parent")
 	}
 	if got := walk(T.root, -1<<62, 1<<62); got != len(keys) {
 		t.Fatalf("Tree holds %d keys, want %d", got, len(keys))
@@ -239,9 +246,6 @@ func TestSplitMissingKey(t *testing.T) {
 		T.Search(tc.lastInsert)
 
 		L, R := T.Split(tc.splitAt)
-		if L != nil && L.parent != nil || R != nil && R.parent != nil {
-			t.Fatalf("Split(%d): subtree roots keep a parent", tc.splitAt)
-		}
 		left, right := inorder(L), inorder(R)
 		for _, k := range left {
 			if k >= tc.splitAt {

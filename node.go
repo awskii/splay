@@ -1,10 +1,9 @@
 package splay
 
 type Node struct {
-	left   *Node
-	right  *Node
-	parent *Node
-	key    Key
+	left  *Node
+	right *Node
+	key   Key
 }
 
 func newNode(l, r *Node, key Key) *Node {
@@ -15,132 +14,44 @@ func (n *Node) Key() Key {
 	return n.key
 }
 
-func (n *Node) setParent(p *Node) {
-	if n != nil {
-		n.parent = p
-	}
-}
-
-func (n *Node) keepParent() {
-	n.left.setParent(n)
-	n.right.setParent(n)
-}
-
-func (n *Node) Rotate(child *Node) {
-	gp := n.parent
-	if gp != nil {
-		if gp.left == n {
-			gp.left = child
-		} else {
-			gp.right = child
-		}
-	}
-
-	if n.left == child {
-		n.left, child.right = child.right, n
-	} else {
-		n.right, child.left = child.left, n
-	}
-
-	child.keepParent()
-	n.keepParent()
-	child.parent = gp
-}
-
-func (n *Node) Splay() *Node {
-	if n.parent == nil {
-		return n
-	}
-
-	parent := n.parent
-	gparent := parent.parent
-
-	for {
-		// if n.parent == nil {
-		// return n
-		// }
-		if gparent == nil {
-			// make zig
-			parent.Rotate(n)
-			return n
-		}
-
-		if gparent.left == parent && parent.left == n {
-			// zig-zig
-			gparent.Rotate(parent)
-			parent.Rotate(n)
-		} else {
-			// zig-zag
-			parent.Rotate(n)
-			gparent.Rotate(n)
-		}
-
-		if parent = n.parent; parent == nil {
-			break
-		}
-
-		if gparent = parent.parent; gparent == nil {
-			parent.Rotate(n)
-			break
-		}
-	}
-	return n
-
-	// parent := n.parent
-	// gparent := parent.parent
-
-	// if gparent == nil {
-	// // make zig
-	// parent.Rotate(n)
-	// return n
-	// }
-
-	// if gparent.left == parent && parent.left == n {
-	// // zig-zig
-	// gparent.Rotate(parent)
-	// parent.Rotate(n)
-	// } else {
-	// // zig-zag
-	// parent.Rotate(n)
-	// gparent.Rotate(n)
-	// }
-	// return n.Splay()
-}
-
 func (n *Node) find(key Key) *Node {
 	if n == nil {
 		return nil
 	}
-	if n.key == key {
-		return n.Splay()
-		// } else if n.key > key && n.left != nil {
-		// return n.left.find(key)
-		// } else if n.key < key && n.right != nil {
-		// return n.right.find(key)
-		// }
-	}
-
-	var curNode *Node
-	if n.key > key && n.left != nil {
-		curNode = n.left
-	} else if n.key < key && n.right != nil {
-		curNode = n.right
-	} else {
-		return n.Splay()
-	}
-
+	var header Node
+	l, r, t := &header, &header, n
 	for {
-		if curNode.key == key {
+		if key < t.key {
+			if t.left == nil {
+				break
+			}
+			if key < t.left.key {
+				y := t.left
+				t.left, y.right = y.right, t
+				t = y
+				if t.left == nil {
+					break
+				}
+			}
+			r.left, r, t = t, t, t.left
+		} else if key > t.key {
+			if t.right == nil {
+				break
+			}
+			if key > t.right.key {
+				y := t.right
+				t.right, y.left = y.left, t
+				t = y
+				if t.right == nil {
+					break
+				}
+			}
+			l.right, l, t = t, t, t.right
+		} else {
 			break
 		}
-		if curNode.key > key && curNode.left != nil {
-			curNode = curNode.left
-			continue
-		} else if curNode.key < key && curNode.right != nil {
-			curNode = curNode.right
-			continue
-		}
-		break
 	}
-	return curNode.Splay()
+	l.right, r.left = t.left, t.right
+	t.left, t.right = header.right, header.left
+	return t
 }
