@@ -5,11 +5,14 @@ import (
 	"testing"
 )
 
-const benchSize = 1 << 20
+const (
+	benchSize  = 1 << 20
+	benchBatch = 1 << 16
+)
 
-func randomKeys() []Key {
-	r := rand.New(rand.NewSource(1))
-	keys := make([]Key, benchSize)
+func randomKeys(seed int64, n int) []Key {
+	r := rand.New(rand.NewSource(seed))
+	keys := make([]Key, n)
 	for i := range keys {
 		keys[i] = Key(r.Int63())
 	}
@@ -33,14 +36,25 @@ func treeOf(keys []Key) *Tree {
 }
 
 func BenchmarkInsertIdle(b *testing.B) {
-	t := NewTree(0)
+	t := treeOf(sequentialKeys())
+	next := Key(benchSize)
+	for k := next; k < next+benchBatch; k++ {
+		t.Insert(k)
+	}
+	for k := next; k < next+benchBatch; k++ {
+		t.Remove(k)
+	}
 	for i := 0; b.Loop(); i++ {
-		if i%benchSize == 0 {
+		if i > 0 && i%benchBatch == 0 {
 			b.StopTimer()
-			t = NewTree(0)
+			for k := next - benchBatch; k < next; k++ {
+				t.Remove(k)
+			}
+			next -= benchBatch
 			b.StartTimer()
 		}
-		t.Insert(Key(i % benchSize))
+		t.Insert(next)
+		next++
 	}
 }
 
@@ -52,20 +66,29 @@ func BenchmarkSearchIdle(b *testing.B) {
 }
 
 func BenchmarkInsertRandom(b *testing.B) {
-	keys := randomKeys()
-	t := NewTree(keys[0])
+	t := treeOf(randomKeys(1, benchSize))
+	extra := randomKeys(2, benchBatch)
+	for _, k := range extra {
+		t.Insert(k)
+	}
+	for _, k := range extra {
+		t.Remove(k)
+	}
 	for i := 0; b.Loop(); i++ {
-		if i%benchSize == 0 {
+		j := i % benchBatch
+		if i > 0 && j == 0 {
 			b.StopTimer()
-			t = NewTree(keys[0])
+			for _, k := range extra {
+				t.Remove(k)
+			}
 			b.StartTimer()
 		}
-		t.Insert(keys[i%benchSize])
+		t.Insert(extra[j])
 	}
 }
 
 func BenchmarkSearchRandom(b *testing.B) {
-	keys := randomKeys()
+	keys := randomKeys(1, benchSize)
 	t := treeOf(keys)
 	for i := 0; b.Loop(); i++ {
 		k := keys[i%benchSize]
