@@ -42,10 +42,10 @@ Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark ru
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| InsertIdle (sequential keys) | 20.8 ns | 32 | 1 |
-| SearchIdle (sequential keys) | 20.3 ns | 0 | 0 |
-| InsertRandom | 460.0 ns | 32 | 1 |
-| SearchRandom | 424.8 ns | 0 | 0 |
+| InsertIdle (sequential keys) | 19.7 ns | 32 | 1 |
+| SearchIdle (sequential keys) | 21.8 ns | 0 | 0 |
+| InsertRandom | 439.5 ns | 32 | 1 |
+| SearchRandom | 425.1 ns | 0 | 0 |
 
 ## Licence
 
