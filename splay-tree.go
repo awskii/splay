@@ -8,7 +8,7 @@ type Tree struct {
 }
 
 func NewTree(key Key) *Tree {
-	return NewTreeFromNode(newNode(nil, nil, key))
+	return NewTreeFromNode(&Node{key: key})
 }
 
 func NewTreeFromNode(root *Node) *Tree {

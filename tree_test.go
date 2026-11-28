@@ -169,7 +169,7 @@ func TestSplit(t *testing.T) {
 
 func TestMerge(t *testing.T) {
 	var (
-		L = newNode(nil, nil, 1)
+		L = &Node{key: 1}
 		R *Node
 	)
 
@@ -179,14 +179,14 @@ func TestMerge(t *testing.T) {
 	}
 
 	L = new(Node)
-	R = newNode(nil, nil, 3)
+	R = &Node{key: 3}
 	T = Merge(L, R)
 	if T != R {
 		t.Fatalf("Merge with nil left subtree should return only right subtree, got %+v", T)
 	}
 
-	L = newNode(nil, nil, 1)
-	R = newNode(nil, nil, 3)
+	L = &Node{key: 1}
+	R = &Node{key: 3}
 	T = Merge(L, R)
 	if T.key != 3 {
 		t.Fatalf("Root key should be %d but got %d", 3, T.key)

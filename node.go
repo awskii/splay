@@ -6,10 +6,6 @@ type Node struct {
 	key   Key
 }
 
-func newNode(l, r *Node, key Key) *Node {
-	return &Node{left: l, right: r, key: key}
-}
-
 func (n *Node) Key() Key {
 	return n.key
 }
