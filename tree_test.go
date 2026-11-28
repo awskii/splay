@@ -202,3 +202,82 @@ func TestMerge(t *testing.T) {
 		t.Fatalf("Left child of returned root should be equal to %d but got %d", 1, T.left.key)
 	}
 }
+
+func TestInsertKeepsOrder(t *testing.T) {
+	t.Parallel()
+
+	keys := []Key{50, 20, 80, 10, 30, 70, 90, 25, 35, 60, 75, 85, 95, 5, 15}
+	T := NewTree(keys[0])
+	for _, k := range keys[1:] {
+		T.Insert(k)
+	}
+	var walk func(n *Node, lo, hi Key) int
+	walk = func(n *Node, lo, hi Key) int {
+		if n == nil {
+			return 0
+		}
+		if n.key <= lo || n.key >= hi {
+			t.Fatalf("Key %d breaks BST order in (%d, %d)", n.key, lo, hi)
+		}
+		for _, c := range []*Node{n.left, n.right} {
+			if c != nil && c.parent != n {
+				t.Fatalf("Child %d of %d has a wrong parent", c.key, n.key)
+			}
+		}
+		return 1 + walk(n.left, lo, n.key) + walk(n.right, n.key, hi)
+	}
+	if T.root.parent != nil {
+		t.Fatal("Root has a parent")
+	}
+	if got := walk(T.root, -1<<62, 1<<62); got != len(keys) {
+		t.Fatalf("Tree holds %d keys, want %d", got, len(keys))
+	}
+}
+
+func TestSplitMissingKey(t *testing.T) {
+	t.Parallel()
+
+	collect := func(n *Node) []Key {
+		var keys []Key
+		var walk func(n *Node)
+		walk = func(n *Node) {
+			if n == nil {
+				return
+			}
+			walk(n.left)
+			keys = append(keys, n.key)
+			walk(n.right)
+		}
+		walk(n)
+		return keys
+	}
+
+	for _, tc := range []struct {
+		splitAt, lastInsert Key
+	}{{25, 30}, {25, 20}, {5, 30}, {35, 10}} {
+		T := NewTree(10)
+		for _, k := range []Key{20, 30} {
+			T.Insert(k)
+		}
+		T.Search(tc.lastInsert)
+
+		L, R := T.Split(tc.splitAt)
+		if L != nil && L.parent != nil || R != nil && R.parent != nil {
+			t.Fatalf("Split(%d): subtree roots keep a parent", tc.splitAt)
+		}
+		left, right := collect(L), collect(R)
+		for _, k := range left {
+			if k >= tc.splitAt {
+				t.Fatalf("Split(%d): key %d is in the left subtree", tc.splitAt, k)
+			}
+		}
+		for _, k := range right {
+			if k <= tc.splitAt {
+				t.Fatalf("Split(%d): key %d is in the right subtree", tc.splitAt, k)
+			}
+		}
+		if len(left)+len(right) != 3 {
+			t.Fatalf("Split(%d): %d keys left, %d right, want 3 in total", tc.splitAt, len(left), len(right))
+		}
+	}
+}
