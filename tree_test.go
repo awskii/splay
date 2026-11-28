@@ -200,14 +200,18 @@ func TestMerge(t *testing.T) {
 
 func TestInsertPresentKey(t *testing.T) {
 	T := NewTree(10)
+	m := T.root
 	T.Insert(20)
-	n := T.Insert(30)
+	T.Insert(30)
 
-	if again := T.Insert(30); again != n {
-		t.Fatal("Insert of a present key returned a different node")
+	if T.root == m {
+		t.Fatal("key 10 should not be the root before the check")
 	}
-	if allocs := testing.AllocsPerRun(100, func() { T.Insert(20) }); allocs != 0 {
-		t.Fatalf("Insert of a present key allocated %.0f times", allocs)
+	if again := T.Insert(10); again != m {
+		t.Fatal("Insert of a present key below the root returned a different node")
+	}
+	if allocs := testing.AllocsPerRun(100, func() { T.Insert(10); T.Insert(30) }); allocs != 0 {
+		t.Fatalf("Insert of present keys allocated %.0f times", allocs)
 	}
 	for _, k := range []Key{10, 20, 30} {
 		if T.Search(k).key != k {
