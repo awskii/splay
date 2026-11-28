@@ -44,3 +44,7 @@ Apple M5 Max, Go 1.26.8, `go test -bench . -benchmem -count 3`, median of 3. Eac
 | SearchIdle (sequential keys) | 36.1 ns | 0 | 0 |
 | InsertRandom | 1250 ns | 32 | 1 |
 | SearchRandom | 1038 ns | 0 | 0 |
+
+## Licence
+
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
