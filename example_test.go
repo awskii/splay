@@ -7,20 +7,17 @@ import (
 )
 
 func Example() {
-	t := splay.NewTree(10)
+	var t splay.Tree
+	t.Insert(10)
 	t.Insert(20)
 	t.Insert(30)
 
-	fmt.Println(t.Search(20).Key())
-	fmt.Println(t.Search(25).Key() == 25)
+	fmt.Println(t.Search(20))
+	fmt.Println(t.Search(25))
 
-	fmt.Println(t.Remove(25) == nil)
-	fmt.Println(t.Remove(20).Key())
-	fmt.Println(t.Search(20).Key())
+	fmt.Println(t.Remove(25), t.Remove(20), t.Len())
 	// Output:
-	// 20
-	// false
-	// true
-	// 20
-	// 10
+	// 20 true
+	// 30 false
+	// false true 2
 }
