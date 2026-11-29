@@ -7,41 +7,49 @@ type node struct {
 
 func (t *Tree) splay(key Key) {
 	n := t.nodes
-	n[0].left, n[0].right = 0, 0
-	var l, r int32
+	h := &n[0]
+	h.left, h.right = 0, 0
+	l, r := h, h
 	x := t.root
+	nx := &n[x]
 	for {
-		if key < n[x].key {
-			y := n[x].left
+		if key < nx.key {
+			y := nx.left
 			if y == 0 {
 				break
 			}
-			if key < n[y].key {
-				n[x].left, n[y].right = n[y].right, x
-				x = y
-				if n[x].left == 0 {
+			ny := &n[y]
+			if key < ny.key {
+				nx.left, ny.right = ny.right, x
+				x, nx = y, ny
+				if nx.left == 0 {
 					break
 				}
 			}
-			n[r].left, r, x = x, x, n[x].left
-		} else if key > n[x].key {
-			y := n[x].right
+			r.left, r = x, nx
+			x = nx.left
+			nx = &n[x]
+		} else if key > nx.key {
+			y := nx.right
 			if y == 0 {
 				break
 			}
-			if key > n[y].key {
-				n[x].right, n[y].left = n[y].left, x
-				x = y
-				if n[x].right == 0 {
+			ny := &n[y]
+			if key > ny.key {
+				nx.right, ny.left = ny.left, x
+				x, nx = y, ny
+				if nx.right == 0 {
 					break
 				}
 			}
-			n[l].right, l, x = x, x, n[x].right
+			l.right, l = x, nx
+			x = nx.right
+			nx = &n[x]
 		} else {
 			break
 		}
 	}
-	n[l].right, n[r].left = n[x].left, n[x].right
-	n[x].left, n[x].right = n[0].right, n[0].left
+	l.right, r.left = nx.left, nx.right
+	nx.left, nx.right = h.right, h.left
 	t.root = x
 }
