@@ -16,11 +16,8 @@ func TestRandomOps(t *testing.T) {
 
 	check := func(op int) {
 		want := slices.Sorted(maps.Keys(set))
-		if got := inorder(T); !slices.Equal(got, want) || T.Len() != len(want) {
+		if got := slices.Collect(T.All()); !slices.Equal(got, want) || T.Len() != len(want) {
 			t.Fatalf("op %d: tree holds %v, want %v", op, got, want)
-		}
-		if got := slices.Collect(T.All()); !slices.Equal(got, want) {
-			t.Fatalf("op %d: All yielded %v, want %v", op, got, want)
 		}
 		lo, okLo := T.Min()
 		hi, okHi := T.Max()

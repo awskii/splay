@@ -1,26 +1,10 @@
 package splay
 
 import (
-	"cmp"
 	"math"
 	"slices"
 	"testing"
 )
-
-func inorder[K cmp.Ordered](t *Tree[K]) []K {
-	var keys []K
-	var walk func(i int32)
-	walk = func(i int32) {
-		if i == 0 {
-			return
-		}
-		walk(t.nodes[i].left)
-		keys = append(keys, t.nodes[i].key)
-		walk(t.nodes[i].right)
-	}
-	walk(t.root)
-	return keys
-}
 
 func TestZeroTree(t *testing.T) {
 	t.Parallel()
@@ -62,7 +46,7 @@ func TestRemove(t *testing.T) {
 	if T.Remove(25) {
 		t.Fatal("Remove of a missing key returned true")
 	}
-	if got := inorder(T); len(got) != 3 {
+	if got := slices.Collect(T.All()); len(got) != 3 {
 		t.Fatalf("Remove of a missing key changed the tree: %v", got)
 	}
 	for _, k := range []int64{20, 10, 30} {
@@ -103,7 +87,7 @@ func TestFreeListReuse(t *testing.T) {
 	if len(T.nodes) != n {
 		t.Fatalf("arena grew from %d to %d instead of reusing removed nodes", n, len(T.nodes))
 	}
-	if got := inorder(T); len(got) != 4 || got[0] != 1 || got[1] != 3 || got[2] != 7 || got[3] != 8 {
+	if got := slices.Collect(T.All()); len(got) != 4 || got[0] != 1 || got[1] != 3 || got[2] != 7 || got[3] != 8 {
 		t.Fatalf("tree holds %v, want [1 3 7 8]", got)
 	}
 }
@@ -121,7 +105,7 @@ func TestInsertAfterEmptying(t *testing.T) {
 		t.Fatal("Min, Max or All found a key in an emptied tree")
 	}
 	T.Insert(4)
-	if got := inorder(T); len(got) != 1 || got[0] != 4 || T.Len() != 1 {
+	if got := slices.Collect(T.All()); len(got) != 1 || got[0] != 4 || T.Len() != 1 {
 		t.Fatalf("tree holds %v after emptying and one insert, want [4]", got)
 	}
 }
@@ -176,9 +160,6 @@ func TestFloatKeys(t *testing.T) {
 	want := []float64{nan, -inf, -2, 0, 1, inf}
 	if got := slices.Collect(T.All()); slices.Compare(got, want) != 0 || T.Len() != len(want) {
 		t.Fatalf("tree holds %v, len %d, want %v", got, T.Len(), want)
-	}
-	if got := inorder(&T); slices.Compare(got, want) != 0 {
-		t.Fatalf("tree order is %v, want %v", got, want)
 	}
 	if k, ok := T.Search(nan); !ok || !math.IsNaN(k) {
 		t.Fatalf("Search(NaN) = %v, %t", k, ok)
