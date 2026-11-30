@@ -8,7 +8,7 @@ type Tree struct {
 }
 
 func NewTree(key Key) *Tree {
-	return NewTreeFromNode(newNode(nil, nil, key))
+	return NewTreeFromNode(&Node{key: key})
 }
 
 func NewTreeFromNode(root *Node) *Tree {
@@ -16,10 +16,21 @@ func NewTreeFromNode(root *Node) *Tree {
 }
 
 func (t *Tree) Insert(key Key) *Node {
-	L, R := t.Split(key)
-	t.root = newNode(L, R, key)
-	t.root.keepParent()
-	return t.root
+	r := t.root.find(key)
+	if r != nil && r.key == key {
+		t.root = r
+		return r
+	}
+	n := &Node{key: key}
+	if r != nil {
+		if r.key < key {
+			n.left, n.right, r.right = r, r.right, nil
+		} else {
+			n.right, n.left, r.left = r, r.left, nil
+		}
+	}
+	t.root = n
+	return n
 }
 
 func (t *Tree) Remove(key Key) *Node {
@@ -27,8 +38,6 @@ func (t *Tree) Remove(key Key) *Node {
 	if t.root == nil || t.root.key != key {
 		return nil
 	}
-	t.root.left.setParent(nil)
-	t.root.right.setParent(nil)
 	el := t.root
 	t.root = Merge(t.root.left, t.root.right)
 	return el
@@ -46,18 +55,14 @@ func (t *Tree) Split(key Key) (*Node, *Node) {
 	t.root = nil
 
 	if root.key == key {
-		root.left.setParent(nil)
-		root.right.setParent(nil)
 		return root.left, root.right
 	}
 
 	if root.key < key {
 		R, root.right = root.right, nil
-		R.setParent(nil)
 		return root, R
 	} else {
 		L, root.left = root.left, nil
-		L.setParent(nil)
 		return L, root
 	}
 }
@@ -77,6 +82,6 @@ func Merge(L, R *Node) *Node {
 	}
 
 	R = R.find(L.key)
-	R.left, L.parent = L, R
+	R.left = L
 	return R
 }

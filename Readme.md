@@ -3,7 +3,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/awskii/splay.svg)](https://pkg.go.dev/github.com/awskii/splay)
 [![Go](https://github.com/awskii/splay/actions/workflows/go.yml/badge.svg)](https://github.com/awskii/splay/actions/workflows/go.yml)
 
-A non-recursive splay tree in Go. Every access splays the touched node to the root, so recently used keys stay cheap to reach.
+A non-recursive, top-down splay tree in Go. Every access splays the touched node to the root, so recently used keys stay cheap to reach.
 
 ## Install
 
@@ -38,14 +38,14 @@ ok  	github.com/awskii/splay	coverage: 100.0% of statements
 
 ## Benchmarks
 
-Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own tree of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next.
+Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own tree of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next. Inserting a new key allocates one 24-byte node; inserting a key that is already present returns its node and allocates nothing.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| InsertIdle (sequential keys) | 18.1 ns | 32 | 1 |
-| SearchIdle (sequential keys) | 21.0 ns | 0 | 0 |
-| InsertRandom | 422.2 ns | 32 | 1 |
-| SearchRandom | 405.5 ns | 0 | 0 |
+| InsertIdle (sequential keys) | 17.3 ns | 24 | 1 |
+| SearchIdle (sequential keys) | 8.2 ns | 0 | 0 |
+| InsertRandom | 242.0 ns | 24 | 1 |
+| SearchRandom | 224.8 ns | 0 | 0 |
 
 ## Licence
 
