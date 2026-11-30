@@ -10,32 +10,32 @@ const (
 	benchBatch = 1 << 16
 )
 
-func randomKeys(seed int64, n int) []Key {
+func randomKeys(seed int64, n int) []int64 {
 	r := rand.New(rand.NewSource(seed))
-	keys := make([]Key, n)
+	keys := make([]int64, n)
 	for i := range keys {
-		keys[i] = Key(r.Int63())
+		keys[i] = int64(r.Int63())
 	}
 	return keys
 }
 
-func sequentialKeys(from Key, n int) []Key {
-	keys := make([]Key, n)
+func sequentialKeys(from int64, n int) []int64 {
+	keys := make([]int64, n)
 	for i := range keys {
-		keys[i] = from + Key(i)
+		keys[i] = from + int64(i)
 	}
 	return keys
 }
 
-func treeOf(keys []Key) *Tree {
-	t := &Tree{}
+func treeOf(keys []int64) *Tree[int64] {
+	t := &Tree[int64]{}
 	for _, k := range keys {
 		t.Insert(k)
 	}
 	return t
 }
 
-func benchInsert(b *testing.B, keys, extra []Key) {
+func benchInsert(b *testing.B, keys, extra []int64) {
 	t := treeOf(keys)
 	for _, k := range extra {
 		t.Insert(k)
@@ -63,7 +63,7 @@ func BenchmarkInsertIdle(b *testing.B) {
 func BenchmarkSearchIdle(b *testing.B) {
 	t := treeOf(sequentialKeys(0, benchSize))
 	for i := 0; b.Loop(); i++ {
-		t.Search(Key(i % benchSize))
+		t.Search(int64(i % benchSize))
 	}
 }
 
