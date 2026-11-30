@@ -44,14 +44,14 @@ ok  	github.com/awskii/splay	coverage: 99.1% of statements
 
 ## Benchmarks
 
-Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own tree of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next. An insert allocates only when the slice grows.
+Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own `Tree[int64]` of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next. An insert allocates only when the slice grows.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| InsertIdle (sequential keys) | 4.9 ns | 0 | 0 |
-| SearchIdle (sequential keys) | 9.6 ns | 0 | 0 |
-| InsertRandom | 217.9 ns | 0 | 0 |
-| SearchRandom | 196.1 ns | 0 | 0 |
+| InsertIdle (sequential keys) | 5.05 ns | 0 | 0 |
+| SearchIdle (sequential keys) | 9.73 ns | 0 | 0 |
+| InsertRandom | 222.0 ns | 0 | 0 |
+| SearchRandom | 203.1 ns | 0 | 0 |
 
 ## Licence
 
