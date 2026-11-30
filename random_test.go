@@ -44,7 +44,7 @@ func TestRandomOps(t *testing.T) {
 			if !ok && len(set) > 0 {
 				keys := slices.Sorted(maps.Keys(set))
 				i, _ := slices.BinarySearch(keys, k)
-				if !(i > 0 && got == keys[i-1]) && !(i < len(keys) && got == keys[i]) {
+				if (i == 0 || got != keys[i-1]) && (i == len(keys) || got != keys[i]) {
 					t.Fatalf("op %d: Search(%d) missed and returned %d, want the predecessor or successor", op, k, got)
 				}
 			}
