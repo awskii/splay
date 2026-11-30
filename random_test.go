@@ -41,8 +41,19 @@ func TestRandomOps(t *testing.T) {
 			if ok != set[k] || ok && got != k {
 				t.Fatalf("op %d: Search(%d) = %d, %t, key present %t", op, k, got, ok, set[k])
 			}
-			if !ok && len(set) > 0 && set[got] != true {
-				t.Fatalf("op %d: Search(%d) returned key %d, which is not in the tree", op, k, got)
+			if !ok && len(set) > 0 {
+				pred, succ, hasPred, hasSucc := Key(0), Key(0), false, false
+				for s := range set {
+					if s < k && (!hasPred || s > pred) {
+						pred, hasPred = s, true
+					}
+					if s > k && (!hasSucc || s < succ) {
+						succ, hasSucc = s, true
+					}
+				}
+				if !(hasPred && got == pred) && !(hasSucc && got == succ) {
+					t.Fatalf("op %d: Search(%d) missed and returned %d, want the predecessor or successor", op, k, got)
+				}
 			}
 		}
 		if op%64 == 0 {

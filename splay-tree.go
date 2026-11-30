@@ -1,6 +1,8 @@
 // package splay_tree
 package splay
 
+import "math"
+
 type Key int64
 
 type Tree struct {
@@ -76,15 +78,19 @@ func (t *Tree) Search(key Key) (Key, bool) {
 }
 
 func (t *Tree) alloc(key Key) int32 {
-	t.size++
 	if i := t.free; i != 0 {
 		t.free = t.nodes[i].left
 		t.nodes[i] = node{key: key}
+		t.size++
 		return i
 	}
 	if len(t.nodes) == 0 {
 		t.nodes = append(t.nodes, node{})
 	}
+	if len(t.nodes) > math.MaxInt32 {
+		panic("splay: a tree holds at most 2^31-1 keys")
+	}
 	t.nodes = append(t.nodes, node{key: key})
+	t.size++
 	return int32(len(t.nodes) - 1)
 }

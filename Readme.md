@@ -3,7 +3,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/awskii/splay.svg)](https://pkg.go.dev/github.com/awskii/splay)
 [![Go](https://github.com/awskii/splay/actions/workflows/go.yml/badge.svg)](https://github.com/awskii/splay/actions/workflows/go.yml)
 
-A non-recursive, top-down splay tree of `int64` keys in Go. Every access splays the touched node to the root, so recently used keys stay cheap to reach. Nodes live in one slice with `int32` links: 16 bytes each, with no pointers for the GC to scan. Removed nodes are reused, and the slice never shrinks.
+A non-recursive, top-down splay tree of `int64` keys in Go. Every access splays the touched node to the root, so recently used keys stay cheap to reach. Nodes live in one slice with `int32` links: 16 bytes each, with no pointers for the GC to scan. Removed nodes are reused, and the slice never shrinks. A tree holds at most 2^31-1 keys.
 
 ## Install
 
@@ -19,7 +19,7 @@ t.Insert(10)
 t.Insert(20) // true: the key was added
 t.Insert(20) // false: the key is already there
 
-k, ok := t.Search(25) // 20 or another key on the search path, false
+k, ok := t.Search(25) // 20, false: the last key on the search path
 
 t.Remove(25) // false: nothing removed
 t.Remove(20) // true
