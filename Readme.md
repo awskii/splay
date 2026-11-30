@@ -33,7 +33,7 @@ t.Remove(20) // true
 t.Len()      // 1
 ```
 
-The zero `Tree` is empty and ready to use. `Search` returns the key of the last node on the search path and whether it is the key asked for; on an empty tree it returns the zero key and `false`. `Min` and `Max` splay the key they return. `All` yields the keys in order and does not change the tree; do not change the tree inside the loop.
+The zero `Tree` is empty and ready to use. `Search` returns the key of the last node on the search path and whether it is the key asked for; on an empty tree it returns the zero key and `false`. `Min` and `Max` splay the key they return. `All` yields the keys in order and does not change the tree. Inside the loop, call no method but `Len`: `Search`, `Min` and `Max` splay too, and the walk can then repeat keys or never end.
 
 ## Tests
 

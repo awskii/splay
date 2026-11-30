@@ -86,6 +86,9 @@ func TestInsertPresentKey(t *testing.T) {
 	if allocs := testing.AllocsPerRun(100, func() { T.Insert(10); T.Insert(30) }); allocs != 0 {
 		t.Fatalf("Insert of present keys allocated %.0f times", allocs)
 	}
+	if allocs := testing.AllocsPerRun(100, func() { T.Search(20); T.Search(25); T.Remove(20); T.Insert(20) }); allocs != 0 {
+		t.Fatalf("Search, Remove and Insert into a reused node allocated %.0f times", allocs)
+	}
 }
 
 func TestFreeListReuse(t *testing.T) {
@@ -111,6 +114,11 @@ func TestInsertAfterEmptying(t *testing.T) {
 	T := treeOf([]int64{5, 1, 9, 3, 7})
 	for _, k := range []int64{3, 9, 1, 7, 5} {
 		T.Remove(k)
+	}
+	_, okMin := T.Min()
+	_, okMax := T.Max()
+	if okMin || okMax || len(slices.Collect(T.All())) != 0 {
+		t.Fatal("Min, Max or All found a key in an emptied tree")
 	}
 	T.Insert(4)
 	if got := inorder(T); len(got) != 1 || got[0] != 4 || T.Len() != 1 {
@@ -139,6 +147,9 @@ func TestMinMaxAll(t *testing.T) {
 	if k, ok := T.Max(); !ok || k != 100 || T.nodes[T.root].key != 100 {
 		t.Fatalf("Max = %d, %t, root %d", k, ok, T.nodes[T.root].key)
 	}
+	nodes, root := slices.Clone(T.nodes), T.root
+	for range T.All() {
+	}
 	var got []int64
 	for k := range T.All() {
 		if k > 3 {
@@ -148,6 +159,9 @@ func TestMinMaxAll(t *testing.T) {
 	}
 	if !slices.Equal(got, []int64{1, 2, 3}) {
 		t.Fatalf("All with an early break yielded %v, want [1 2 3]", got)
+	}
+	if !slices.Equal(T.nodes, nodes) || T.root != root {
+		t.Fatal("All changed the tree")
 	}
 }
 
