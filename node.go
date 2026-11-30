@@ -7,6 +7,10 @@ type node[K cmp.Ordered] struct {
 	left, right int32
 }
 
+func equal[K cmp.Ordered](a, b K) bool {
+	return a == b || a != a && b != b
+}
+
 func (t *Tree[K]) splay(key K) {
 	n := t.nodes
 	h := &n[0]

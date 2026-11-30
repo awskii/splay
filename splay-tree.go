@@ -31,13 +31,13 @@ func (t *Tree[K]) Insert(key K) bool {
 	}
 	t.splay(key)
 	x := t.root
-	c := cmp.Compare(key, t.nodes[x].key)
-	if c == 0 {
+	rk := t.nodes[x].key
+	if equal(rk, key) {
 		return false
 	}
 	i := t.alloc(key)
 	n := t.nodes
-	if c < 0 {
+	if cmp.Less(key, rk) {
 		n[i].left, n[i].right, n[x].left = n[x].left, x, 0
 	} else {
 		n[i].right, n[i].left, n[x].right = n[x].right, x, 0
@@ -53,7 +53,7 @@ func (t *Tree[K]) Remove(key K) bool {
 	t.splay(key)
 	n := t.nodes
 	x := t.root
-	if cmp.Compare(n[x].key, key) != 0 {
+	if !equal(n[x].key, key) {
 		return false
 	}
 	if n[x].left == 0 {
@@ -77,7 +77,7 @@ func (t *Tree[K]) Search(key K) (K, bool) {
 	}
 	t.splay(key)
 	k := t.nodes[t.root].key
-	return k, cmp.Compare(k, key) == 0
+	return k, equal(k, key)
 }
 
 func (t *Tree[K]) Min() (K, bool) {
