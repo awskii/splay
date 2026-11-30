@@ -7,7 +7,11 @@ type node[K cmp.Ordered] struct {
 	left, right int32
 }
 
-func equal[K cmp.Ordered](a, b K) bool {
+func (*Tree[K]) less(a, b K) bool {
+	return a < b || a != a && b == b
+}
+
+func (*Tree[K]) equal(a, b K) bool {
 	return a == b || a != a && b != b
 }
 
@@ -19,13 +23,13 @@ func (t *Tree[K]) splay(key K) {
 	x := t.root
 	nx := &n[x]
 	for {
-		if cmp.Less(key, nx.key) {
+		if t.less(key, nx.key) {
 			y := nx.left
 			if y == 0 {
 				break
 			}
 			ny := &n[y]
-			if cmp.Less(key, ny.key) {
+			if t.less(key, ny.key) {
 				nx.left, ny.right = ny.right, x
 				x, nx = y, ny
 				if nx.left == 0 {
@@ -35,13 +39,13 @@ func (t *Tree[K]) splay(key K) {
 			r.left, r = x, nx
 			x = nx.left
 			nx = &n[x]
-		} else if cmp.Less(nx.key, key) {
+		} else if t.less(nx.key, key) {
 			y := nx.right
 			if y == 0 {
 				break
 			}
 			ny := &n[y]
-			if cmp.Less(ny.key, key) {
+			if t.less(ny.key, key) {
 				nx.right, ny.left = ny.left, x
 				x, nx = y, ny
 				if nx.right == 0 {
