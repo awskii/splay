@@ -2,12 +2,13 @@ package splay_test
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/awskii/splay"
 )
 
 func Example() {
-	var t splay.Tree
+	var t splay.Tree[int]
 	t.Insert(10)
 	t.Insert(20)
 	t.Insert(30)
@@ -20,4 +21,18 @@ func Example() {
 	// 20 true
 	// 30 false
 	// false true 2
+}
+
+func ExampleTree_All() {
+	t := splay.NewTree("pear")
+	t.Insert("apple")
+	t.Insert("fig")
+
+	fmt.Println(slices.Collect(t.All()))
+	fmt.Println(t.Min())
+	fmt.Println(t.Max())
+	// Output:
+	// [apple fig pear]
+	// apple true
+	// pear true
 }

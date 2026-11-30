@@ -11,17 +11,26 @@ func TestRandomOps(t *testing.T) {
 	t.Parallel()
 
 	r := rand.New(rand.NewSource(7))
-	T := NewTree(0)
-	set := map[Key]bool{0: true}
+	T := NewTree[int64](0)
+	set := map[int64]bool{0: true}
 
 	check := func(op int) {
-		if got, want := inorder(T), slices.Sorted(maps.Keys(set)); !slices.Equal(got, want) || T.Len() != len(want) {
+		want := slices.Sorted(maps.Keys(set))
+		if got := inorder(T); !slices.Equal(got, want) || T.Len() != len(want) {
 			t.Fatalf("op %d: tree holds %v, want %v", op, got, want)
+		}
+		if got := slices.Collect(T.All()); !slices.Equal(got, want) {
+			t.Fatalf("op %d: All yielded %v, want %v", op, got, want)
+		}
+		lo, okLo := T.Min()
+		hi, okHi := T.Max()
+		if len(want) == 0 && (okLo || okHi) || len(want) > 0 && (!okLo || !okHi || lo != want[0] || hi != want[len(want)-1]) {
+			t.Fatalf("op %d: Min, Max = %d %t, %d %t over %d keys", op, lo, okLo, hi, okHi, len(want))
 		}
 	}
 
 	for op := 0; op < 20000; op++ {
-		k := Key(r.Intn(512))
+		k := int64(r.Intn(512))
 		switch r.Intn(3) {
 		case 0:
 			if added := T.Insert(k); added == set[k] {
