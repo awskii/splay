@@ -2,48 +2,82 @@ package splay
 
 import (
 	"math/rand"
-	"runtime/debug"
 	"testing"
-	"time"
 )
 
-var T = NewTree(1)
-var vals []Key
+const (
+	benchSize  = 1 << 20
+	benchBatch = 1 << 16
+)
 
-func init() {
-	debug.SetGCPercent(-1)
+func randomKeys(seed int64, n int) []Key {
+	r := rand.New(rand.NewSource(seed))
+	keys := make([]Key, n)
+	for i := range keys {
+		keys[i] = Key(r.Int63())
+	}
+	return keys
+}
 
-	itemsCount := 5000000
-	vals = make([]Key, itemsCount)
-	r := rand.New(rand.NewSource(time.Now().UnixNano()))
-	for i := 0; i < itemsCount; i++ {
-		vals[i] = Key(r.Int63n(int64(itemsCount)))
+func sequentialKeys(from Key, n int) []Key {
+	keys := make([]Key, n)
+	for i := range keys {
+		keys[i] = from + Key(i)
+	}
+	return keys
+}
+
+func treeOf(keys []Key) *Tree {
+	t := NewTree(keys[0])
+	for _, k := range keys[1:] {
+		t.Insert(k)
+	}
+	return t
+}
+
+func benchInsert(b *testing.B, keys, extra []Key) {
+	t := treeOf(keys)
+	for _, k := range extra {
+		t.Insert(k)
+	}
+	for _, k := range extra {
+		t.Remove(k)
+	}
+	for i := 0; b.Loop(); i++ {
+		j := i % len(extra)
+		if i > 0 && j == 0 {
+			b.StopTimer()
+			for _, k := range extra {
+				t.Remove(k)
+			}
+			b.StartTimer()
+		}
+		t.Insert(extra[j])
 	}
 }
 
 func BenchmarkInsertIdle(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		T.Insert(Key(i))
-	}
+	benchInsert(b, sequentialKeys(0, benchSize), sequentialKeys(benchSize, benchBatch))
 }
 
 func BenchmarkSearchIdle(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		T.Search(Key(i))
+	t := treeOf(sequentialKeys(0, benchSize))
+	for i := 0; b.Loop(); i++ {
+		t.Search(Key(i % benchSize))
 	}
 }
 
 func BenchmarkInsertRandom(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		T.Insert(vals[i])
-	}
+	benchInsert(b, randomKeys(1, benchSize), randomKeys(2, benchBatch))
 }
 
 func BenchmarkSearchRandom(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		e := T.Search(vals[i])
-		if e.key != vals[i] {
-			b.Fatalf("Wrong elemnt got: %d want: %d", e.key, vals[i])
+	keys := randomKeys(1, benchSize)
+	t := treeOf(keys)
+	for i := 0; b.Loop(); i++ {
+		k := keys[i%benchSize]
+		if e := t.Search(k); e.key != k {
+			b.Fatalf("Wrong element got: %d want: %d", e.key, k)
 		}
 	}
 }

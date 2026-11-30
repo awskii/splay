@@ -99,6 +99,35 @@ func TestRemove(t *testing.T) {
 	}
 }
 
+func TestRemoveMissingKey(t *testing.T) {
+	t.Parallel()
+
+	T := treeOf([]Key{10, 20, 30})
+
+	if el := T.Remove(25); el != nil {
+		t.Fatalf("Remove of a missing key returned node %d", el.key)
+	}
+
+	for _, k := range []Key{10, 20, 30} {
+		if n := T.Search(k); n == nil || n.key != k {
+			t.Fatalf("Key %d is gone after Remove of a missing key", k)
+		}
+	}
+}
+
+func TestRemoveFromEmptyTree(t *testing.T) {
+	t.Parallel()
+
+	T := NewTree(1)
+	if el := T.Remove(1); el == nil || el.key != 1 {
+		t.Fatal("Remove of the only key did not return it")
+	}
+
+	if el := T.Remove(1); el != nil {
+		t.Fatalf("Remove from an empty tree returned node %d", el.key)
+	}
+}
+
 func TestSplit(t *testing.T) {
 	t.Parallel()
 
@@ -170,4 +199,89 @@ func TestMerge(t *testing.T) {
 	} else if T.left.key != 1 {
 		t.Fatalf("Left child of returned root should be equal to %d but got %d", 1, T.left.key)
 	}
+}
+
+func TestInsertKeepsOrder(t *testing.T) {
+	t.Parallel()
+
+	keys := []Key{50, 20, 80, 10, 30, 70, 90, 25, 35, 60, 75, 85, 95, 5, 15}
+	T := treeOf(keys)
+	var walk func(n *Node, lo, hi Key) int
+	walk = func(n *Node, lo, hi Key) int {
+		if n == nil {
+			return 0
+		}
+		if n.key <= lo || n.key >= hi {
+			t.Fatalf("Key %d breaks BST order in (%d, %d)", n.key, lo, hi)
+		}
+		for _, c := range []*Node{n.left, n.right} {
+			if c != nil && c.parent != n {
+				t.Fatalf("Child %d of %d has a wrong parent", c.key, n.key)
+			}
+		}
+		return 1 + walk(n.left, lo, n.key) + walk(n.right, n.key, hi)
+	}
+	if T.root.parent != nil {
+		t.Fatal("Root has a parent")
+	}
+	if got := walk(T.root, -1<<62, 1<<62); got != len(keys) {
+		t.Fatalf("Tree holds %d keys, want %d", got, len(keys))
+	}
+}
+
+func TestSplitMissingKey(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		splitAt, lastInsert Key
+	}{{25, 30}, {25, 20}, {5, 30}, {35, 10}} {
+		T := treeOf([]Key{10, 20, 30})
+		T.Search(tc.lastInsert)
+
+		L, R := T.Split(tc.splitAt)
+		if L != nil && L.parent != nil || R != nil && R.parent != nil {
+			t.Fatalf("Split(%d): subtree roots keep a parent", tc.splitAt)
+		}
+		left, right := inorder(L), inorder(R)
+		for _, k := range left {
+			if k >= tc.splitAt {
+				t.Fatalf("Split(%d): key %d is in the left subtree", tc.splitAt, k)
+			}
+		}
+		for _, k := range right {
+			if k <= tc.splitAt {
+				t.Fatalf("Split(%d): key %d is in the right subtree", tc.splitAt, k)
+			}
+		}
+		if len(left)+len(right) != 3 {
+			t.Fatalf("Split(%d): %d keys left, %d right, want 3 in total", tc.splitAt, len(left), len(right))
+		}
+	}
+}
+
+func TestSplitEmptiesTree(t *testing.T) {
+	t.Parallel()
+
+	for _, at := range []Key{20, 25} {
+		T := treeOf([]Key{10, 20, 30})
+
+		L, R := T.Split(at)
+		if n := T.Search(10); n != nil {
+			t.Fatalf("Split(%d): the tree still reaches key %d", at, n.key)
+		}
+		want := 3
+		if at == 20 {
+			want = 2
+		}
+		if got := len(inorder(L)) + len(inorder(R)); got != want {
+			t.Fatalf("Split(%d): halves hold %d keys, want %d", at, got, want)
+		}
+	}
+}
+
+func inorder(n *Node) []Key {
+	if n == nil {
+		return nil
+	}
+	return append(append(inorder(n.left), n.key), inorder(n.right)...)
 }

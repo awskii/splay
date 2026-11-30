@@ -24,6 +24,9 @@ func (t *Tree) Insert(key Key) *Node {
 
 func (t *Tree) Remove(key Key) *Node {
 	t.root = t.Search(key)
+	if t.root == nil || t.root.key != key {
+		return nil
+	}
 	t.root.left.setParent(nil)
 	t.root.right.setParent(nil)
 	el := t.root
@@ -40,6 +43,7 @@ func (t *Tree) Split(key Key) (*Node, *Node) {
 		L, R *Node
 		root = t.root.find(key)
 	)
+	t.root = nil
 
 	if root.key == key {
 		root.left.setParent(nil)
@@ -56,7 +60,6 @@ func (t *Tree) Split(key Key) (*Node, *Node) {
 		L.setParent(nil)
 		return L, root
 	}
-	return nil, nil
 }
 
 func (t *Tree) Search(key Key) *Node {
