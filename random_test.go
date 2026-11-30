@@ -15,7 +15,7 @@ func TestRandomOps(t *testing.T) {
 	set := map[Key]bool{0: true}
 
 	check := func(op int) {
-		if got, want := inorder(T.root), slices.Sorted(maps.Keys(set)); !slices.Equal(got, want) {
+		if got, want := inorder(T), slices.Sorted(maps.Keys(set)); !slices.Equal(got, want) || T.Len() != len(want) {
 			t.Fatalf("op %d: tree holds %v, want %v", op, got, want)
 		}
 	}
@@ -24,29 +24,29 @@ func TestRandomOps(t *testing.T) {
 		k := Key(r.Intn(512))
 		switch r.Intn(3) {
 		case 0:
-			if n := T.Insert(k); n.key != k || T.root != n {
-				t.Fatalf("op %d: Insert(%d) returned %d, root %v", op, k, n.key, T.root)
+			if added := T.Insert(k); added == set[k] {
+				t.Fatalf("op %d: Insert(%d) = %t, key present %t", op, k, added, set[k])
+			}
+			if T.nodes[T.root].key != k {
+				t.Fatalf("op %d: Insert(%d) left key %d at the root", op, k, T.nodes[T.root].key)
 			}
 			set[k] = true
 		case 1:
-			n := T.Remove(k)
-			if set[k] != (n != nil) {
-				t.Fatalf("op %d: Remove(%d) = %v, key present %t", op, k, n, set[k])
-			}
-			if n != nil && n.key != k {
-				t.Fatalf("op %d: Remove(%d) returned key %d", op, k, n.key)
+			if removed := T.Remove(k); removed != set[k] {
+				t.Fatalf("op %d: Remove(%d) = %t, key present %t", op, k, removed, set[k])
 			}
 			delete(set, k)
 		case 2:
-			n := T.Search(k)
-			if len(set) == 0 {
-				if n != nil {
-					t.Fatalf("op %d: Search(%d) on an empty tree returned %d", op, k, n.key)
-				}
-				continue
+			got, ok := T.Search(k)
+			if ok != set[k] || ok && got != k {
+				t.Fatalf("op %d: Search(%d) = %d, %t, key present %t", op, k, got, ok, set[k])
 			}
-			if set[k] != (n.key == k) {
-				t.Fatalf("op %d: Search(%d) returned %d, key present %t", op, k, n.key, set[k])
+			if !ok && len(set) > 0 {
+				keys := slices.Sorted(maps.Keys(set))
+				i, _ := slices.BinarySearch(keys, k)
+				if !(i > 0 && got == keys[i-1]) && !(i < len(keys) && got == keys[i]) {
+					t.Fatalf("op %d: Search(%d) missed and returned %d, want the predecessor or successor", op, k, got)
+				}
 			}
 		}
 		if op%64 == 0 {

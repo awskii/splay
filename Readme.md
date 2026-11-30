@@ -3,7 +3,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/awskii/splay.svg)](https://pkg.go.dev/github.com/awskii/splay)
 [![Go](https://github.com/awskii/splay/actions/workflows/go.yml/badge.svg)](https://github.com/awskii/splay/actions/workflows/go.yml)
 
-A non-recursive, top-down splay tree in Go. Every access splays the touched node to the root, so recently used keys stay cheap to reach.
+A non-recursive, top-down splay tree of `int64` keys in Go. Every access splays the touched node to the root, so recently used keys stay cheap to reach. Nodes live in one slice with `int32` links: 16 bytes each, with no pointers for the GC to scan. Removed nodes are reused, and the slice never shrinks. A tree holds at most 2^31-1 keys.
 
 ## Install
 
@@ -14,20 +14,19 @@ go get github.com/awskii/splay
 ## Usage
 
 ```go
-t := splay.NewTree(10)
-t.Insert(20)
-t.Insert(30)
+var t splay.Tree
+t.Insert(10)
+t.Insert(20) // true: the key was added
+t.Insert(20) // false: the key is already there
 
-n := t.Search(25)
-found := n != nil && n.Key() == 25 // false: n is the last node on the search path
+k, ok := t.Search(25) // 20, false: the last key on the search path
 
-t.Remove(25) // nil: the key is not in the tree, nothing is removed
-t.Remove(20) // the removed node
+t.Remove(25) // false: nothing removed
+t.Remove(20) // true
+t.Len()      // 1
 ```
 
-`Key` is `int64`. `Search` returns the last node on the search path, which is the key itself when it is present, and nil on an empty tree. Compare `Key()` to tell a hit from a miss.
-
-`Split(key)` takes the tree apart: it returns the subtrees below and above `key`, drops the node that holds `key`, and leaves the tree empty. `Merge(L, R)` joins two subtrees when every key in `L` is below every key in `R`; wrap the result with `NewTreeFromNode`.
+The zero `Tree` is empty and ready to use. `Search` returns the key of the last node on the search path and whether it is the key asked for; on an empty tree it returns `0, false`.
 
 ## Tests
 
@@ -38,14 +37,14 @@ ok  	github.com/awskii/splay	coverage: 100.0% of statements
 
 ## Benchmarks
 
-Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own tree of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next. Inserting a new key allocates one 24-byte node; inserting a key that is already present returns its node and allocates nothing.
+Apple M5 Max, Go 1.26.8, `-benchtime 500ms`, median of 8 runs. Each benchmark runs on its own tree of 2^20 keys. The insert benchmarks add batches of 2^16 keys and remove each batch, untimed, before the next. An insert allocates only when the slice grows.
 
 | Benchmark | time/op | B/op | allocs/op |
 |---|---|---|---|
-| InsertIdle (sequential keys) | 17.3 ns | 24 | 1 |
-| SearchIdle (sequential keys) | 8.2 ns | 0 | 0 |
-| InsertRandom | 242.0 ns | 24 | 1 |
-| SearchRandom | 224.8 ns | 0 | 0 |
+| InsertIdle (sequential keys) | 4.9 ns | 0 | 0 |
+| SearchIdle (sequential keys) | 9.6 ns | 0 | 0 |
+| InsertRandom | 217.9 ns | 0 | 0 |
+| SearchRandom | 196.1 ns | 0 | 0 |
 
 ## Licence
 

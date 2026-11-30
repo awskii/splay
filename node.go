@@ -1,53 +1,55 @@
 package splay
 
-type Node struct {
-	left  *Node
-	right *Node
-	key   Key
+type node struct {
+	key         Key
+	left, right int32
 }
 
-func (n *Node) Key() Key {
-	return n.key
-}
-
-func (n *Node) find(key Key) *Node {
-	if n == nil {
-		return nil
-	}
-	var header Node
-	l, r, t := &header, &header, n
+func (t *Tree) splay(key Key) {
+	n := t.nodes
+	h := &n[0]
+	h.left, h.right = 0, 0
+	l, r := h, h
+	x := t.root
+	nx := &n[x]
 	for {
-		if key < t.key {
-			if t.left == nil {
+		if key < nx.key {
+			y := nx.left
+			if y == 0 {
 				break
 			}
-			if key < t.left.key {
-				y := t.left
-				t.left, y.right = y.right, t
-				t = y
-				if t.left == nil {
+			ny := &n[y]
+			if key < ny.key {
+				nx.left, ny.right = ny.right, x
+				x, nx = y, ny
+				if nx.left == 0 {
 					break
 				}
 			}
-			r.left, r, t = t, t, t.left
-		} else if key > t.key {
-			if t.right == nil {
+			r.left, r = x, nx
+			x = nx.left
+			nx = &n[x]
+		} else if key > nx.key {
+			y := nx.right
+			if y == 0 {
 				break
 			}
-			if key > t.right.key {
-				y := t.right
-				t.right, y.left = y.left, t
-				t = y
-				if t.right == nil {
+			ny := &n[y]
+			if key > ny.key {
+				nx.right, ny.left = ny.left, x
+				x, nx = y, ny
+				if nx.right == 0 {
 					break
 				}
 			}
-			l.right, l, t = t, t, t.right
+			l.right, l = x, nx
+			x = nx.right
+			nx = &n[x]
 		} else {
 			break
 		}
 	}
-	l.right, r.left = t.left, t.right
-	t.left, t.right = header.right, header.left
-	return t
+	l.right, r.left = nx.left, nx.right
+	nx.left, nx.right = h.right, h.left
+	t.root = x
 }

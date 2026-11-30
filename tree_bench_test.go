@@ -28,8 +28,8 @@ func sequentialKeys(from Key, n int) []Key {
 }
 
 func treeOf(keys []Key) *Tree {
-	t := NewTree(keys[0])
-	for _, k := range keys[1:] {
+	t := &Tree{}
+	for _, k := range keys {
 		t.Insert(k)
 	}
 	return t
@@ -76,8 +76,8 @@ func BenchmarkSearchRandom(b *testing.B) {
 	t := treeOf(keys)
 	for i := 0; b.Loop(); i++ {
 		k := keys[i%benchSize]
-		if e := t.Search(k); e.key != k {
-			b.Fatalf("Wrong element got: %d want: %d", e.key, k)
+		if got, ok := t.Search(k); !ok || got != k {
+			b.Fatalf("Wrong element got: %d want: %d", got, k)
 		}
 	}
 }

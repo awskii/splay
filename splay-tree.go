@@ -1,87 +1,96 @@
 // package splay_tree
 package splay
 
+import "math"
+
 type Key int64
 
 type Tree struct {
-	root *Node
+	nodes []node
+	root  int32
+	free  int32
+	size  int
 }
 
 func NewTree(key Key) *Tree {
-	return NewTreeFromNode(&Node{key: key})
+	t := &Tree{}
+	t.Insert(key)
+	return t
 }
 
-func NewTreeFromNode(root *Node) *Tree {
-	return &Tree{root: root}
+func (t *Tree) Len() int {
+	return t.size
 }
 
-func (t *Tree) Insert(key Key) *Node {
-	r := t.root.find(key)
-	if r != nil && r.key == key {
-		t.root = r
-		return r
+func (t *Tree) Insert(key Key) bool {
+	if t.root == 0 {
+		t.root = t.alloc(key)
+		return true
 	}
-	n := &Node{key: key}
-	if r != nil {
-		if r.key < key {
-			n.left, n.right, r.right = r, r.right, nil
-		} else {
-			n.right, n.left, r.left = r, r.left, nil
-		}
+	t.splay(key)
+	x := t.root
+	rk := t.nodes[x].key
+	if rk == key {
+		return false
 	}
-	t.root = n
-	return n
-}
-
-func (t *Tree) Remove(key Key) *Node {
-	t.root = t.Search(key)
-	if t.root == nil || t.root.key != key {
-		return nil
-	}
-	el := t.root
-	t.root = Merge(t.root.left, t.root.right)
-	return el
-}
-
-func (t *Tree) Split(key Key) (*Node, *Node) {
-	if t.root == nil {
-		return nil, nil
-	}
-
-	var (
-		L, R *Node
-		root = t.root.find(key)
-	)
-	t.root = nil
-
-	if root.key == key {
-		return root.left, root.right
-	}
-
-	if root.key < key {
-		R, root.right = root.right, nil
-		return root, R
+	i := t.alloc(key)
+	n := t.nodes
+	if key < rk {
+		n[i].left, n[i].right, n[x].left = n[x].left, x, 0
 	} else {
-		L, root.left = root.left, nil
-		return L, root
+		n[i].right, n[i].left, n[x].right = n[x].right, x, 0
 	}
+	t.root = i
+	return true
 }
 
-func (t *Tree) Search(key Key) *Node {
-	t.root = t.root.find(key)
-	return t.root
+func (t *Tree) Remove(key Key) bool {
+	if t.root == 0 {
+		return false
+	}
+	t.splay(key)
+	n := t.nodes
+	x := t.root
+	if n[x].key != key {
+		return false
+	}
+	if n[x].left == 0 {
+		t.root = n[x].right
+	} else {
+		r := n[x].right
+		t.root = n[x].left
+		t.splay(key)
+		n[t.root].right = r
+	}
+	n[x] = node{left: t.free}
+	t.free = x
+	t.size--
+	return true
 }
 
-// All keys of L(eft) tree should be lesser than R(ight) keys
-func Merge(L, R *Node) *Node {
-	if L == nil {
-		return R
+func (t *Tree) Search(key Key) (Key, bool) {
+	if t.root == 0 {
+		return 0, false
 	}
-	if R == nil {
-		return L
-	}
+	t.splay(key)
+	k := t.nodes[t.root].key
+	return k, k == key
+}
 
-	R = R.find(L.key)
-	R.left = L
-	return R
+func (t *Tree) alloc(key Key) int32 {
+	if i := t.free; i != 0 {
+		t.free = t.nodes[i].left
+		t.nodes[i] = node{key: key}
+		t.size++
+		return i
+	}
+	if len(t.nodes) == 0 {
+		t.nodes = append(t.nodes, node{})
+	}
+	if len(t.nodes) > math.MaxInt32 {
+		panic("splay: a tree holds at most 2^31-1 keys")
+	}
+	t.nodes = append(t.nodes, node{key: key})
+	t.size++
+	return int32(len(t.nodes) - 1)
 }
